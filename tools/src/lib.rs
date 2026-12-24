@@ -2,13 +2,18 @@
 // Copyright (c) 2019 m4xw <m4x@m4xw.net>
 // Copyright (c) 2019 Atmosphere-NX
 
-//! The files that the boot loaders take.
+//! The files that the boot loaders take, and a helper for the offsets of new
+//! versions.
 
 #![forbid(unsafe_code)]
+
+mod xref;
 
 use std::process::ExitCode;
 
 use ams_pack::{Descriptor, Result, kip};
+
+pub use xref::path_references;
 
 /// One build of emuMMC in every form that a boot loader takes.
 #[derive(Debug)]

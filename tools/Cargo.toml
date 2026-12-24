@@ -1,6 +1,6 @@
 [package]
 name = "emummc-tools"
-description = "Packs emuMMC for the boot loaders"
+description = "Packs emuMMC for the boot loaders, and helps to find the offsets of new versions"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
