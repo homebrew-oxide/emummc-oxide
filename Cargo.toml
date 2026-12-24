@@ -10,16 +10,17 @@ repository = "https://github.com/homebrew-oxide/emummc-oxide"
 publish = false
 
 [workspace.dependencies]
-ams-common = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-dd = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-fat = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-pack = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-reg = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-results = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-sdmmc = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-svc-user = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-tegra = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
-ams-util = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-common = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-dd = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-fat = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-fat-mock = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-pack = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-reg = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-results = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-sdmmc = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-svc-user = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-tegra = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
+ams-util = { git = "https://github.com/homebrew-oxide/atmosphere-libs-oxide" }
 bytemuck = { version = "1", default-features = false, features = ["derive", "min_const_generics"] }
 emummc-core = { path = "core" }
 

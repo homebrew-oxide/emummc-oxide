@@ -13,5 +13,8 @@ ams-fat.workspace = true
 ams-util.workspace = true
 bytemuck.workspace = true
 
+[dev-dependencies]
+ams-fat-mock.workspace = true
+
 [lints]
 workspace = true

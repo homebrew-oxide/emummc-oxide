@@ -3,15 +3,9 @@
 version = 4
 
 [[package]]
-name = "adler2"
-version = "2.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
-
-[[package]]
 name = "ams-common"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
  "bytemuck",
 ]
@@ -19,12 +13,12 @@ dependencies = [
 [[package]]
 name = "ams-crypto"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 
 [[package]]
 name = "ams-dd"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
  "ams-common",
  "ams-reg",
@@ -36,27 +30,28 @@ dependencies = [
 [[package]]
 name = "ams-fat"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
  "bitflags",
 ]
 
 [[package]]
-name = "ams-key-input"
+name = "ams-fat-mock"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
+dependencies = [
+ "ams-fat",
+]
 
 [[package]]
 name = "ams-pack"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
- "ams-common",
  "ams-crypto",
- "ams-key-input",
+ "ams-svc",
  "bytemuck",
  "lz4_flex",
- "miniz_oxide",
  "nx-format",
  "serde_json",
 ]
@@ -64,17 +59,17 @@ dependencies = [
 [[package]]
 name = "ams-reg"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 
 [[package]]
 name = "ams-results"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 
 [[package]]
 name = "ams-sdmmc"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
  "ams-dd",
  "ams-reg",
@@ -87,7 +82,7 @@ dependencies = [
 [[package]]
 name = "ams-svc"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
  "ams-results",
  "ams-util",
@@ -98,7 +93,7 @@ dependencies = [
 [[package]]
 name = "ams-svc-user"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
  "ams-results",
  "ams-svc",
@@ -108,7 +103,7 @@ dependencies = [
 [[package]]
 name = "ams-tegra"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 dependencies = [
  "ams-reg",
 ]
@@ -116,7 +111,7 @@ dependencies = [
 [[package]]
 name = "ams-util"
 version = "0.1.0"
-source = "git+https://github.com/homebrew-oxide/atmosphere-oxide#2f37ef1b43e3906b05278ffc783195ce9b9ec651"
+source = "git+https://github.com/homebrew-oxide/atmosphere-libs-oxide#9e83184b9c8941af74fde0d9177d48ed6f973731"
 
 [[package]]
 name = "bitflags"
@@ -169,6 +164,7 @@ version = "0.1.0"
 dependencies = [
  "ams-common",
  "ams-fat",
+ "ams-fat-mock",
  "ams-util",
  "bytemuck",
 ]
@@ -197,15 +193,6 @@ name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
-
-[[package]]
-name = "miniz_oxide"
-version = "0.8.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
-dependencies = [
- "adler2",
-]
 
 [[package]]
 name = "nx-format"

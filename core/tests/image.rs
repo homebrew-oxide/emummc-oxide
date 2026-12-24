@@ -4,15 +4,12 @@
 
 //! Requests to images on SD cards that exist only in memory.
 
-#[path = "../../../atmosphere-oxide/crates/ams-fat/tests/support/mod.rs"]
-mod support;
-
 use ams_fat::{Buffers, Extent, ExtentMap, Format, OpenFlags, SECTOR_SIZE, Volume};
+use ams_fat_mock::{Disk, DiskError, Random, format};
 use emummc_core::{
     FILE_PATH_SIZE, FatalReason, Image, ImageMemory, MAX_EXTENTS, MAX_FILES, MountError,
     OutOfRange, Partition, Run, Storage, TransferError,
 };
-use support::{Disk, DiskError, Random, format};
 
 const FOLDER: &str = "emuMMC/SD00";
 const PARTITIONS: [Partition; 3] = [Partition::Boot0, Partition::Boot1, Partition::UserData];
@@ -31,7 +28,7 @@ fn buffer(sectors: usize) -> Vec<u64> {
 fn content(seed: u64, sectors: usize) -> Vec<u8> {
     let mut random = Random(seed);
     (0..sectors * SECTOR_SIZE / 8)
-        .flat_map(|_| random.next().to_le_bytes())
+        .flat_map(|_| random.next_u64().to_le_bytes())
         .collect()
 }
 
