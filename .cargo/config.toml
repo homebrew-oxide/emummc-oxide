@@ -1,3 +1,7 @@
 [alias]
-build-switch = "build -p emummc --target aarch64-nintendo-switch-freestanding -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem"
+build-switch = "build -p emummc --target aarch64-nintendo-switch-freestanding -Zbuild-std=core -Zbuild-std-features=compiler-builtins-mem"
 pack = "run --release -p emummc-tools --bin emummc-pack --"
+
+# Crash reports follow the frame pointers to find the callers.
+[target.aarch64-nintendo-switch-freestanding]
+rustflags = ["-Cforce-frame-pointers=yes"]

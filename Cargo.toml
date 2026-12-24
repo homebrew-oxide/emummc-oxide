@@ -32,3 +32,9 @@ unused_must_use = "deny"
 multiple_unsafe_ops_per_block = "warn"
 undocumented_unsafe_blocks = "deny"
 missing_safety_doc = "deny"
+
+# The program shares the memory and the small stacks of the file system process.
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
