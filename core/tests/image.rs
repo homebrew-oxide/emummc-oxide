@@ -400,31 +400,25 @@ fn paths_have_the_characters_of_the_boot_loaders() {
         .unwrap();
     volume.unmount().unwrap();
 
-    let mut path = [0; 0x80];
-    path[..13].copy_from_slice(b"\\emuMMC//\x82\xb0\\/");
-    let mut extents = vec![Extent::default(); MAX_EXTENTS];
-    let sectors = (disk.data.len() / SECTOR_SIZE) as u32;
-    let storage = Storage::Files { path };
-    let memory = memory(&mut extents);
-    let image = Image::mount(&storage, &mut disk, sectors, &mut Buffers::new(), memory).unwrap();
-    assert!(image.map(Partition::UserData, 0, 20).is_ok());
-
-    let error = |path| {
+    let mut result = |name: &[u8]| {
+        let mut path = [0; 0x80];
+        path[..name.len()].copy_from_slice(name);
         let mut extents = vec![Extent::default(); MAX_EXTENTS];
+        let sectors = (disk.data.len() / SECTOR_SIZE) as u32;
         let storage = Storage::Files { path };
-        let memory = self::memory(&mut extents);
-        Image::mount(
-            &storage,
-            &mut disk.clone(),
-            sectors,
-            &mut Buffers::new(),
-            memory,
-        )
-        .map(drop)
-        .unwrap_err()
+        let memory = memory(&mut extents);
+        Image::mount(&storage, &mut disk, sectors, &mut Buffers::new(), memory)
+            .map(|image| assert!(image.map(Partition::UserData, 0, 20).is_ok()))
+            .map_err(|error| error.reason())
     };
+    assert_eq!(result(b"\\emuMMC//\x82\xb0\\/"), Ok(()));
+    assert_eq!(result(b"0:/emuMMC/\x82\xb0"), Ok(()));
+    assert_eq!(
+        result(b"1:/emuMMC/\x82\xb0"),
+        Err(FatalReason::FatfsFileOpen)
+    );
     // The longest path in UTF-8.
-    assert_eq!(error([0xB0; 0x80]).reason(), FatalReason::FatfsFileOpen);
+    assert_eq!(result(&[0xB0; 0x80]), Err(FatalReason::FatfsFileOpen));
 }
 
 #[test]

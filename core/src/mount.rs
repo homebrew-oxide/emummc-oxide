@@ -114,7 +114,9 @@ impl<'a> FileImage<'a> {
             path,
         } = memory;
         let mut start = 0;
-        // The boot loaders and the original read the path like this.
+        // The boot loaders and the original read the path like this, with an
+        // optional number of the drive.
+        let folder = folder.strip_prefix(b"0:").unwrap_or(folder);
         let folder = folder.iter().copied().map(code_page_char);
         for character in folder.chain("/eMMC/".chars()) {
             start += character.encode_utf8(&mut path[start..]).len();
