@@ -139,11 +139,10 @@ impl Image<'_> {
                 start_sector,
                 card_sectors,
             } => {
+                // As in the original, a request can go on in the next partition,
+                // because the eMMC of the console can have larger ones.
                 let end = u64::from(sector) + u64::from(count);
                 let index = partition as u32;
-                if partition != Partition::UserData && end > BOOT_PARTITION_SECTORS.into() {
-                    return Err(OutOfRange);
-                }
                 let start = u64::from(*start_sector) + u64::from(index * BOOT_PARTITION_SECTORS);
                 if start + end > u64::from(*card_sectors) {
                     return Err(OutOfRange);

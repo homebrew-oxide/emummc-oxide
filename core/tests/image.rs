@@ -110,9 +110,11 @@ fn partitions_are_behind_each_other() {
     let run = |sector, count| Ok((Some(Run { sector, count }), None));
     assert_eq!(map(Partition::Boot0, 0, 1), run(0x8000, 1));
     assert_eq!(map(Partition::Boot0, 0x1FFF, 1), run(0x9FFF, 1));
-    assert_eq!(map(Partition::Boot0, 0x1FFF, 2), Err(OutOfRange));
+    // The next partition follows without a gap.
+    assert_eq!(map(Partition::Boot0, 0x1FFF, 2), run(0x9FFF, 2));
     assert_eq!(map(Partition::Boot1, 0x10, 0x20), run(0xA010, 0x20));
-    assert_eq!(map(Partition::Boot1, 0x2000, 1), Err(OutOfRange));
+    assert_eq!(map(Partition::Boot1, 0x2000, 1), run(0xC000, 1));
+    assert_eq!(map(Partition::Boot1, 0x1_6000, 1), Err(OutOfRange));
     assert_eq!(map(Partition::UserData, 0, 0x1_4000), run(0xC000, 0x1_4000));
     assert_eq!(map(Partition::UserData, 0, 0x1_4001), Err(OutOfRange));
     assert_eq!(map(Partition::UserData, 5, 0), Ok((None, None)));
