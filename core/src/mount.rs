@@ -4,7 +4,7 @@
 
 use core::fmt;
 
-use ams_fat::{BlockDevice, Buffers, Extent, ExtentMap, OpenFlags, Volume};
+use ams_fat::{BlockDevice, Buffers, Extent, ExtentMap, OpenFlags, Volume, code_page_char};
 
 use crate::config::text;
 use crate::image::MAX_PARTS;
@@ -18,8 +18,9 @@ pub const MAX_FILES: usize = FileImage::BOOT_FILES + MAX_PARTS;
 #[doc(alias = "EMUMMC_FP_CLMT_COUNT")]
 pub const MAX_EXTENTS: usize = MAX_FILES * 512;
 
-/// The size of the longest path of a file of an image.
-pub const FILE_PATH_SIZE: usize = PATH_SIZE + 0x20;
+/// The size of the longest path of a file of an image. No character of the
+/// configuration has more than three bytes in UTF-8.
+pub const FILE_PATH_SIZE: usize = 3 * PATH_SIZE + 0x20;
 
 /// What an image in files needs. The content does not matter.
 #[derive(Debug)]
@@ -39,8 +40,6 @@ pub enum MountError<E> {
     File(ams_fat::Error<E>),
     /// The place of a file of the image is unknown.
     Extents(ams_fat::Error<E>),
-    /// The path is not UTF-8.
-    InvalidPath,
     /// The first file of the user data is empty.
     EmptyFile,
 }
@@ -49,7 +48,7 @@ impl<E> MountError<E> {
     pub const fn reason(&self) -> FatalReason {
         match self {
             Self::FileSystem(_) => FatalReason::InitSd,
-            Self::File(_) | Self::InvalidPath | Self::EmptyFile => FatalReason::FatfsFileOpen,
+            Self::File(_) | Self::EmptyFile => FatalReason::FatfsFileOpen,
             Self::Extents(_) => FatalReason::FatfsMemExhaustion,
         }
     }
@@ -61,7 +60,6 @@ impl<E: fmt::Display> fmt::Display for MountError<E> {
             Self::FileSystem(error) => write!(f, "cannot use the SD card: {error}"),
             Self::File(error) => write!(f, "cannot use a file of the image: {error}"),
             Self::Extents(error) => write!(f, "cannot find a file of the image: {error}"),
-            Self::InvalidPath => f.write_str("the path of the image is not valid"),
             Self::EmptyFile => f.write_str("the image is empty"),
         }
     }
@@ -89,12 +87,12 @@ impl<'a> Image<'a> {
                 card_sectors,
             }),
             Storage::Files { path } => {
-                let folder =
-                    core::str::from_utf8(text(path)).map_err(|_| MountError::InvalidPath)?;
                 // `ref` avoids second copies of large values, which would stay
                 // on the stack during all accesses.
                 match Volume::mount(card, buffers) {
-                    Ok(ref mut volume) => FileImage::open(volume, folder, memory).map(Self::Files),
+                    Ok(ref mut volume) => {
+                        FileImage::open(volume, text(path), memory).map(Self::Files)
+                    }
                     Err(error) => Err(MountError::FileSystem(error)),
                 }
             }
@@ -107,7 +105,7 @@ impl<'a> FileImage<'a> {
     #[inline(never)]
     fn open<D: BlockDevice>(
         volume: &mut Volume<'_, D>,
-        folder: &str,
+        folder: &[u8],
         memory: ImageMemory<'a>,
     ) -> Result<Self, MountError<D::Error>> {
         let ImageMemory {
@@ -116,9 +114,10 @@ impl<'a> FileImage<'a> {
             path,
         } = memory;
         let mut start = 0;
-        for part in [folder, "/eMMC/"] {
-            path[start..][..part.len()].copy_from_slice(part.as_bytes());
-            start += part.len();
+        // The boot loaders and the original read the path like this.
+        let folder = folder.iter().copied().map(code_page_char);
+        for character in folder.chain("/eMMC/".chars()) {
+            start += character.encode_utf8(&mut path[start..]).len();
         }
 
         let mut count = 0;

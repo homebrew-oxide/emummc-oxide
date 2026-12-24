@@ -362,11 +362,6 @@ fn incomplete_images_are_refused() {
     let parts = [("BOOT0", &data[..]), ("BOOT1", &data), ("00", &[])];
     let mut disk = card(Format::Fat16, &parts);
     assert_eq!(reason(&mut disk, FOLDER, 512), FatalReason::FatfsFileOpen);
-
-    let storage = Storage::Files { path: [0xFF; 0x80] };
-    let error =
-        Image::mount(&storage, &mut disk, 0, &mut Buffers::new(), memory(&mut [])).unwrap_err();
-    assert_eq!(error, MountError::InvalidPath);
 }
 
 #[test]
@@ -389,6 +384,47 @@ fn an_image_ends_before_an_unusable_part() {
     let image = mount(&mut disk, FOLDER, &mut extents).unwrap();
     assert!(image.map(Partition::UserData, 0, 40).is_ok());
     assert!(image.map(Partition::UserData, 40, 1).is_err());
+}
+
+#[test]
+fn paths_have_the_characters_of_the_boot_loaders() {
+    let data = content(6, 20);
+    let mut disk = card(
+        Format::Fat32,
+        &[("BOOT0", &data[..]), ("BOOT1", &data), ("00", &data)],
+    );
+    let mut buffers = Buffers::new();
+    let mut volume = Volume::mount(&mut disk, &mut buffers).unwrap();
+    volume
+        .rename("emuMMC/SD00", "emuMMC/\u{e9}\u{2591}")
+        .unwrap();
+    volume.unmount().unwrap();
+
+    let mut path = [0; 0x80];
+    path[..13].copy_from_slice(b"\\emuMMC//\x82\xb0\\/");
+    let mut extents = vec![Extent::default(); MAX_EXTENTS];
+    let sectors = (disk.data.len() / SECTOR_SIZE) as u32;
+    let storage = Storage::Files { path };
+    let memory = memory(&mut extents);
+    let image = Image::mount(&storage, &mut disk, sectors, &mut Buffers::new(), memory).unwrap();
+    assert!(image.map(Partition::UserData, 0, 20).is_ok());
+
+    let error = |path| {
+        let mut extents = vec![Extent::default(); MAX_EXTENTS];
+        let storage = Storage::Files { path };
+        let memory = self::memory(&mut extents);
+        Image::mount(
+            &storage,
+            &mut disk.clone(),
+            sectors,
+            &mut Buffers::new(),
+            memory,
+        )
+        .map(drop)
+        .unwrap_err()
+    };
+    // The longest path in UTF-8.
+    assert_eq!(error([0xB0; 0x80]).reason(), FatalReason::FatfsFileOpen);
 }
 
 #[test]
