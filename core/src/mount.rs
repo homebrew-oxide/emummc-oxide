@@ -37,6 +37,8 @@ pub enum MountError<E> {
     FileSystem(ams_fat::Error<E>),
     /// A file of the image is missing or unusable.
     File(ams_fat::Error<E>),
+    /// The place of a file of the image is unknown.
+    Extents(ams_fat::Error<E>),
     /// The path is not UTF-8.
     InvalidPath,
     /// The first file of the user data is empty.
@@ -46,9 +48,9 @@ pub enum MountError<E> {
 impl<E> MountError<E> {
     pub const fn reason(&self) -> FatalReason {
         match self {
-            Self::FileSystem(_) => FatalReason::FatfsMount,
-            Self::File(ams_fat::Error::TooManyExtents) => FatalReason::FatfsMemExhaustion,
+            Self::FileSystem(_) => FatalReason::InitSd,
             Self::File(_) | Self::InvalidPath | Self::EmptyFile => FatalReason::FatfsFileOpen,
+            Self::Extents(_) => FatalReason::FatfsMemExhaustion,
         }
     }
 }
@@ -58,6 +60,7 @@ impl<E: fmt::Display> fmt::Display for MountError<E> {
         match self {
             Self::FileSystem(error) => write!(f, "cannot use the SD card: {error}"),
             Self::File(error) => write!(f, "cannot use a file of the image: {error}"),
+            Self::Extents(error) => write!(f, "cannot find a file of the image: {error}"),
             Self::InvalidPath => f.write_str("the path of the image is not valid"),
             Self::EmptyFile => f.write_str("the image is empty"),
         }
@@ -135,13 +138,13 @@ impl<'a> FileImage<'a> {
             let path = core::str::from_utf8(&path[..end]).expect("every part is UTF-8");
 
             // A file that is protected against writing would fail later.
-            let map = match volume.open_existing(path, OpenFlags::READ | OpenFlags::WRITE) {
-                Ok(ref file) => volume.take_extents(file, &mut extents),
-                Err(error) => Err(error),
-            };
-            *file = match map {
-                Ok(map) => map,
-                Err(ams_fat::Error::FileNotFound) if i > Self::BOOT_FILES => break,
+            *file = match volume.open_existing(path, OpenFlags::READ | OpenFlags::WRITE) {
+                Ok(ref file) => volume
+                    .take_extents(file, &mut extents)
+                    .map_err(MountError::Extents)?,
+                Err(error @ ams_fat::Error::Device(_)) => return Err(MountError::File(error)),
+                // The image ends before the first part that is not usable.
+                Err(_) if i > Self::BOOT_FILES => break,
                 Err(error) => return Err(MountError::File(error)),
             };
             count += 1;

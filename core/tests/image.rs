@@ -319,7 +319,11 @@ fn errors_of_the_card_are_errors_of_the_request() {
                 assert_eq!(image.read(&mut disk, Partition::UserData, 0, bytes), Ok(()));
                 break;
             }
-            Err(MountError::FileSystem(error) | MountError::File(error)) => {
+            Err(
+                MountError::FileSystem(error)
+                | MountError::File(error)
+                | MountError::Extents(error),
+            ) => {
                 assert_eq!(error, ams_fat::Error::Device(DiskError::TooManyAccesses));
             }
             Err(error) => panic!("{error:?}"),
@@ -347,7 +351,7 @@ fn incomplete_images_are_refused() {
         assert_eq!(reason(&mut complete, path, 512), FatalReason::FatfsFileOpen);
     }
     let mut disk = Disk::new(vec![0; 1 << 20]);
-    assert_eq!(reason(&mut disk, FOLDER, 512), FatalReason::FatfsMount);
+    assert_eq!(reason(&mut disk, FOLDER, 512), FatalReason::InitSd);
 
     for missing in 0..3 {
         let mut parts = parts.to_vec();
@@ -363,6 +367,28 @@ fn incomplete_images_are_refused() {
     let error =
         Image::mount(&storage, &mut disk, 0, &mut Buffers::new(), memory(&mut [])).unwrap_err();
     assert_eq!(error, MountError::InvalidPath);
+}
+
+#[test]
+fn an_image_ends_before_an_unusable_part() {
+    let data = content(6, 20);
+    let parts = [
+        ("BOOT0", &data[..]),
+        ("BOOT1", &data),
+        ("00", &data),
+        ("01", &data),
+        ("03", &data),
+    ];
+    let mut disk = card(Format::ExFat, &parts);
+    let mut buffers = Buffers::new();
+    let mut volume = Volume::mount(&mut disk, &mut buffers).unwrap();
+    volume.create_dir("emuMMC/SD00/eMMC/02").unwrap();
+    volume.unmount().unwrap();
+
+    let mut extents = vec![Extent::default(); MAX_EXTENTS];
+    let image = mount(&mut disk, FOLDER, &mut extents).unwrap();
+    assert!(image.map(Partition::UserData, 0, 40).is_ok());
+    assert!(image.map(Partition::UserData, 40, 1).is_err());
 }
 
 #[test]
