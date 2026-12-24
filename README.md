@@ -23,12 +23,11 @@ emummc-oxide redirects the internal storage of the Nintendo Switch to the SD car
 
 You need [rustup](https://rustup.rs/). It reads `rust-toolchain.toml` and installs the nightly toolchain that the project names.
 
-The program uses the libraries of atmosphere-oxide through paths and has no copies of them. The tools that pack it also need libnx-oxide. So put all three repositories in the same folder:
+Cargo gets the libraries of atmosphere-oxide and libnx-oxide from GitHub.
 
 ```sh
-git clone https://github.com/homebrew-oxide/libnx-oxide
-git clone https://github.com/homebrew-oxide/atmosphere-oxide
 git clone https://github.com/homebrew-oxide/emummc-oxide
+cd emummc-oxide
 ```
 
 ## Quick start
