@@ -1,0 +1,2 @@
+[alias]
+build-switch = "build -p emummc --target aarch64-nintendo-switch-freestanding -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem"

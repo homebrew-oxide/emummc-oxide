@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["core", "program"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-only"
+repository = "https://github.com/homebrew-oxide/emummc-oxide"
+publish = false
+
+[workspace.dependencies]
+ams-common = { path = "../atmosphere-oxide/crates/ams-common" }
+ams-dd = { path = "../atmosphere-oxide/crates/ams-dd" }
+ams-emummc = { path = "core" }
+ams-fat = { path = "../atmosphere-oxide/crates/ams-fat" }
+ams-reg = { path = "../atmosphere-oxide/crates/ams-reg" }
+ams-results = { path = "../atmosphere-oxide/crates/ams-results" }
+ams-sdmmc = { path = "../atmosphere-oxide/crates/ams-sdmmc" }
+ams-svc-user = { path = "../atmosphere-oxide/crates/ams-svc-user" }
+ams-tegra = { path = "../atmosphere-oxide/crates/ams-tegra" }
+ams-util = { path = "../atmosphere-oxide/crates/ams-util" }
+bytemuck = { version = "1", default-features = false, features = ["derive", "min_const_generics"] }
+
+[workspace.lints.rust]
+missing_debug_implementations = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+multiple_unsafe_ops_per_block = "warn"
+undocumented_unsafe_blocks = "deny"
+missing_safety_doc = "deny"

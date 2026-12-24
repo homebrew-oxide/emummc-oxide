@@ -1,0 +1,7 @@
+emummc-oxide is a Rust rewrite of emuMMC.
+
+Upstream: https://github.com/m4xw/emuMMC
+Based on commit: c6e76ddbea06f902bec970993f72f95a167a1518
+
+This is an altered version and not the original software. The upstream
+license and copyright notices apply and are kept in LICENSE.

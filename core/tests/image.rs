@@ -4,7 +4,7 @@
 
 //! Requests to images on SD cards that exist only in memory.
 
-#[path = "../../../crates/ams-fat/tests/support/mod.rs"]
+#[path = "../../../atmosphere-oxide/crates/ams-fat/tests/support/mod.rs"]
 mod support;
 
 use ams_emummc::{
