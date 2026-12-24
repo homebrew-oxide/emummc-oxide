@@ -35,9 +35,6 @@ mod fatal;
 mod file_system;
 #[cfg(target_os = "horizon")]
 #[allow(unsafe_code)]
-mod heap;
-#[cfg(target_os = "horizon")]
-#[allow(unsafe_code)]
 mod hooks;
 #[cfg(target_os = "horizon")]
 #[allow(unsafe_code)]
