@@ -62,7 +62,7 @@ pub struct HookAddresses {
 
 /// All changes of the code of the file system process.
 ///
-/// Creating the plan checks everything, so that no half of it gets applied.
+/// Creating the plan checks the code, so that no half of it gets applied.
 #[derive(Clone, Copy, Debug)]
 pub struct PatchPlan {
     patches: [Patch; MAX_PATCHES],
@@ -122,6 +122,18 @@ impl PatchPlan {
             });
         }
 
+        // Without any known instruction this is another version, and the hooks
+        // would not keep the process away from the eMMC. A single one can be
+        // different, because somebody patched it.
+        let mut checks = offsets
+            .nintendo_paths
+            .iter()
+            .map(|reference| code.check_reference(reference));
+        if let Some(Err(error)) = checks.next()
+            && !checks.any(|check| check.is_ok())
+        {
+            return Err(error);
+        }
         for (i, reference) in offsets.nintendo_paths.iter().enumerate() {
             let target = if version == FsVersion::V1_0_0 && i == 1 {
                 hooks.contents_path
@@ -185,8 +197,28 @@ impl Code<'_> {
         })
     }
 
-    /// Changes the address that an `adrp` and an `add` load. The registers stay
-    /// the same.
+    /// Makes sure that a pair of `adrp` and `add` is there.
+    fn check_reference(&self, reference: &PathReference) -> Result<(), PatchError> {
+        let register = u32::from(reference.register);
+        let add_offset = reference.adrp_offset + u32::from(reference.add_rel_offset);
+        // The `add` is one of an immediate value to a 64-bit register, without a
+        // shift.
+        for (offset, mask, expected) in [
+            (reference.adrp_offset, 0x9F00_001F, 0x9000_0000 | register),
+            (add_offset, 0xFFC0_03FF, 0x9100_0000 | (register * 0x21)),
+        ] {
+            let instruction = self.instruction(offset)?;
+            if instruction & mask != expected {
+                return Err(PatchError::UnexpectedInstruction {
+                    offset,
+                    instruction,
+                });
+            }
+        }
+        Ok(())
+    }
+
+    /// Loads another address with a pair of `adrp` and `add`.
     #[doc(alias = "write_adrp_add")]
     #[doc(alias = "GENERATE_ADRP")]
     #[doc(alias = "GENERATE_ADD")]
@@ -199,21 +231,8 @@ impl Code<'_> {
         let adrp_offset = reference.adrp_offset;
         let add_offset = adrp_offset + u32::from(reference.add_rel_offset);
 
-        let adrp = self.instruction(adrp_offset)?;
-        if adrp & 0x9F00_001F != 0x9000_0000 | register {
-            return Err(PatchError::UnexpectedInstruction {
-                offset: adrp_offset,
-                instruction: adrp,
-            });
-        }
-        // An `add` of an immediate value to a 64-bit register, without a shift.
-        let add = self.instruction(add_offset)?;
-        if add & 0xFFC0_03E0 != 0x9100_0000 | register << 5 {
-            return Err(PatchError::UnexpectedInstruction {
-                offset: add_offset,
-                instruction: add,
-            });
-        }
+        self.instruction(adrp_offset)?;
+        self.instruction(add_offset)?;
 
         let pages = (target >> 12)
             .wrapping_sub(self.address_of(adrp_offset) >> 12)
@@ -234,7 +253,7 @@ impl Code<'_> {
             },
             Patch {
                 offset: add_offset,
-                instruction: add & !(0xFFF << 10) | (target as u32 & 0xFFF) << 10,
+                instruction: 0x9100_0000 | (target as u32 & 0xFFF) << 10 | (register * 0x21),
             },
         ])
     }
@@ -363,8 +382,26 @@ mod tests {
         let good = code(version);
         let plan = |code: &[u32]| PatchPlan::new(code, ADDRESS, version, &HOOKS).map(drop);
 
-        let path = offsets.nintendo_paths[1];
+        for offset in [offsets.sdmmc_wrapper_read, offsets.lock_mutex] {
+            let mut code = good.clone();
+            code[offset as usize / 4] = 0;
+            assert_eq!(
+                plan(&code),
+                Err(PatchError::UnexpectedInstruction {
+                    offset,
+                    instruction: 0
+                })
+            );
+        }
+
+        // Another version has something else at all of these places.
+        let path = offsets.nintendo_paths[0];
         let add_offset = path.adrp_offset + u32::from(path.add_rel_offset);
+        let mut other = good.clone();
+        for path in &offsets.nintendo_paths[1..] {
+            other[path.adrp_offset as usize / 4] = NOP;
+        }
+        assert_eq!(plan(&other), Ok(()));
         for (offset, instruction) in [
             (path.adrp_offset, 0x9000_001E),
             (path.adrp_offset, 0x1000_0000 | u32::from(path.register)),
@@ -372,10 +409,8 @@ mod tests {
             (add_offset, 0x9140_0000 | (u32::from(path.register) * 0x21)),
             (add_offset, 0x9100_0000 | 0x1F << 5),
             (add_offset, NOP),
-            (offsets.sdmmc_wrapper_read, 0),
-            (offsets.lock_mutex, 0),
         ] {
-            let mut code = good.clone();
+            let mut code = other.clone();
             code[offset as usize / 4] = instruction;
             assert_eq!(
                 plan(&code),
