@@ -10,16 +10,16 @@ repository = "https://github.com/homebrew-oxide/emummc-oxide"
 publish = false
 
 [workspace.dependencies]
-ams-common = { path = "../atmosphere-oxide/crates/ams-common" }
-ams-dd = { path = "../atmosphere-oxide/crates/ams-dd" }
-ams-fat = { path = "../atmosphere-oxide/crates/ams-fat" }
-ams-pack = { path = "../atmosphere-oxide/crates/ams-pack" }
-ams-reg = { path = "../atmosphere-oxide/crates/ams-reg" }
-ams-results = { path = "../atmosphere-oxide/crates/ams-results" }
-ams-sdmmc = { path = "../atmosphere-oxide/crates/ams-sdmmc" }
-ams-svc-user = { path = "../atmosphere-oxide/crates/ams-svc-user" }
-ams-tegra = { path = "../atmosphere-oxide/crates/ams-tegra" }
-ams-util = { path = "../atmosphere-oxide/crates/ams-util" }
+ams-common = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-dd = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-fat = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-pack = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-reg = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-results = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-sdmmc = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-svc-user = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-tegra = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
+ams-util = { git = "https://github.com/homebrew-oxide/atmosphere-oxide" }
 bytemuck = { version = "1", default-features = false, features = ["derive", "min_const_generics"] }
 emummc-core = { path = "core" }
 
