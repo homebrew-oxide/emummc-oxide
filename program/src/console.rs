@@ -10,7 +10,6 @@ use ams_dd::{
     DataCache, IoMapping, IoRegion, PhysicalAddress, ProcessCache, ProcessCalls, ProcessMapping,
     map_registers,
 };
-use ams_emummc::FatalReason;
 use ams_reg::{Block, FieldSet, Mmio, Register, RegisterValue, Registers, registers};
 use ams_results::Result;
 use ams_sdmmc::{Environment, Location, Soc};
@@ -21,6 +20,7 @@ use ams_tegra::clkrst::{
     Device, I2cClockSource,
 };
 use ams_util::Timer;
+use emummc_core::FatalReason;
 
 use crate::fatal::fatal;
 use crate::monitor;

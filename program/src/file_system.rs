@@ -9,10 +9,10 @@ use core::ops::Range;
 use core::ptr::{self, NonNull};
 use core::slice;
 
-use ams_emummc::{DmaWindow, FsOffsets, FsVersion, Partition, WINDOW_COUNT, find_window};
 use ams_results::{Result, sdmmc};
 use ams_sdmmc::{Buffer, SECTOR_SIZE};
 use ams_svc_user::Handle;
+use emummc_core::{DmaWindow, FsOffsets, FsVersion, Partition, WINDOW_COUNT, find_window};
 
 use crate::dma::find_space;
 

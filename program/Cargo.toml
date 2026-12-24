@@ -9,10 +9,10 @@ publish.workspace = true
 
 [dependencies]
 ams-dd.workspace = true
-ams-emummc.workspace = true
 ams-results.workspace = true
 ams-sdmmc.workspace = true
 ams-util.workspace = true
+emummc-core.workspace = true
 
 [target.'cfg(target_os = "horizon")'.dependencies]
 ams-common.workspace = true

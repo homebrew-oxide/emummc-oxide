@@ -7,10 +7,10 @@
 //! Functions of the secure monitor.
 
 use ams_common::FatalErrorContext;
-use ams_emummc::ConfigPaths;
 use ams_results::{Result, spl};
 use ams_svc_user::call_secure_monitor;
 use ams_svc_user::lp64::SecureMonitorArguments;
+use emummc_core::ConfigPaths;
 
 /// Where the report is kept across the reboot.
 #[doc(alias = "ATMOSPHERE_FATAL_ERROR_ADDR")]

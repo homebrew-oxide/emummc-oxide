@@ -9,9 +9,9 @@ use core::cell::Cell;
 use core::ptr;
 use core::slice;
 
-use ams_emummc::{FatalReason, FsVersion, HookAddresses, PatchPlan};
 use ams_results::{Result, svc as errors};
 use ams_svc_user::{self as svc, Handle, OwnedHandle, WAIT_INFINITE};
+use emummc_core::{FatalReason, FsVersion, HookAddresses, PatchPlan};
 
 use crate::cell::Exclusive;
 use crate::fatal::fatal;

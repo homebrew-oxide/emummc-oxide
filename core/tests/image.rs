@@ -7,11 +7,11 @@
 #[path = "../../../atmosphere-oxide/crates/ams-fat/tests/support/mod.rs"]
 mod support;
 
-use ams_emummc::{
+use ams_fat::{Buffers, Extent, ExtentMap, Format, OpenFlags, SECTOR_SIZE, Volume};
+use emummc_core::{
     FILE_PATH_SIZE, FatalReason, Image, ImageMemory, MAX_EXTENTS, MAX_FILES, MountError,
     OutOfRange, Partition, Run, Storage, TransferError,
 };
-use ams_fat::{Buffers, Extent, ExtentMap, Format, OpenFlags, SECTOR_SIZE, Volume};
 use support::{Disk, DiskError, Random, format};
 
 const FOLDER: &str = "emuMMC/SD00";

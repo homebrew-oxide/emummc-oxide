@@ -12,7 +12,6 @@ publish = false
 [workspace.dependencies]
 ams-common = { path = "../atmosphere-oxide/crates/ams-common" }
 ams-dd = { path = "../atmosphere-oxide/crates/ams-dd" }
-ams-emummc = { path = "core" }
 ams-fat = { path = "../atmosphere-oxide/crates/ams-fat" }
 ams-reg = { path = "../atmosphere-oxide/crates/ams-reg" }
 ams-results = { path = "../atmosphere-oxide/crates/ams-results" }
@@ -21,6 +20,7 @@ ams-svc-user = { path = "../atmosphere-oxide/crates/ams-svc-user" }
 ams-tegra = { path = "../atmosphere-oxide/crates/ams-tegra" }
 ams-util = { path = "../atmosphere-oxide/crates/ams-util" }
 bytemuck = { version = "1", default-features = false, features = ["derive", "min_const_generics"] }
+emummc-core = { path = "core" }
 
 [workspace.lints.rust]
 missing_debug_implementations = "warn"

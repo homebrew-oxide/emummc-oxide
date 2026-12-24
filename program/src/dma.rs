@@ -10,13 +10,13 @@ use core::ops::Range;
 use core::slice;
 
 use ams_dd::DeviceVirtualAddress;
-use ams_emummc::{DmaWindow, WINDOW_COUNT, find_bounce_space, find_window};
 use ams_results::{Result, sdmmc};
 use ams_sdmmc::{
     BUFFER_ALIGNMENT, Buffer, BusPower, BusWidth, Command, Completion, HostController, SpeedMode,
     Transfer,
 };
 use ams_util::Timer;
+use emummc_core::{DmaWindow, WINDOW_COUNT, find_bounce_space, find_window};
 
 /// A controller that copies data if it is not in memory for the controller.
 #[derive(Debug)]

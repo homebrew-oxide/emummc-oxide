@@ -6,7 +6,7 @@
 
 use core::panic::PanicInfo;
 
-use ams_emummc::{FatalReason, ReportBuffer};
+use emummc_core::{FatalReason, ReportBuffer};
 
 use crate::cell::Exclusive;
 use crate::monitor;

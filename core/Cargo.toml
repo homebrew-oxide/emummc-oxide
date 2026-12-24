@@ -1,5 +1,5 @@
 [package]
-name = "ams-emummc"
+name = "emummc-core"
 description = "Pure logic of the redirection of the eMMC to the SD card"
 version.workspace = true
 edition.workspace = true

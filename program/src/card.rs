@@ -6,11 +6,11 @@
 
 use core::ops::Range;
 
-use ams_emummc::{FatalReason, Image, ImageMemory, Partition, Storage, TransferError};
 use ams_fat::{BlockDevice, Buffers};
 use ams_results::{Error, Result, sdmmc};
 use ams_sdmmc::{Buffer, Controller, Instance, SdCard};
 use ams_svc_user::{DeviceName, attach_device_address_space};
+use emummc_core::{FatalReason, Image, ImageMemory, Partition, Storage, TransferError};
 
 use crate::console::Console;
 use crate::dma::WindowedController;

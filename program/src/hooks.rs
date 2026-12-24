@@ -8,12 +8,12 @@ use core::ffi::c_void;
 use core::slice;
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use ams_emummc::{
+use ams_fat::{Buffers, Extent, ExtentMap};
+use ams_sdmmc::{Buffer, SD_CARD_WORK_BUFFER_SIZE, SECTOR_SIZE};
+use emummc_core::{
     Config, ConfigPaths, FILE_PATH_SIZE, FatalReason, FsVersion, HookAddresses, ImageMemory,
     MAX_EXTENTS, MAX_FILES, NintendoPaths, Storage,
 };
-use ams_fat::{Buffers, Extent, ExtentMap};
-use ams_sdmmc::{Buffer, SD_CARD_WORK_BUFFER_SIZE, SECTOR_SIZE};
 
 use crate::card::{Card, CardMemory, TRANSFER_ERROR};
 use crate::cell::{Exclusive, StartupCell};
