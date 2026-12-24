@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["core", "program"]
+members = ["core", "program", "tools"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +13,7 @@ publish = false
 ams-common = { path = "../atmosphere-oxide/crates/ams-common" }
 ams-dd = { path = "../atmosphere-oxide/crates/ams-dd" }
 ams-fat = { path = "../atmosphere-oxide/crates/ams-fat" }
+ams-pack = { path = "../atmosphere-oxide/crates/ams-pack" }
 ams-reg = { path = "../atmosphere-oxide/crates/ams-reg" }
 ams-results = { path = "../atmosphere-oxide/crates/ams-results" }
 ams-sdmmc = { path = "../atmosphere-oxide/crates/ams-sdmmc" }
